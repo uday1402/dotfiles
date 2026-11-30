@@ -54,3 +54,10 @@ cd ~/dotfiles
 - Edit the files inside `~/dotfiles` (or through their symlinked target path) — both point to the same file.
 - Run `./install.sh --configs-only` after adding new files to an existing package.
 - Commit and push from `~/dotfiles` (`git status` first to ensure no secrets or stray artifacts are staged).
+
+## Firefox (Betterfox)
+
+`firefox/user.js` is not stowed (Firefox runs on Windows). To apply it:
+
+1. Open `about:profiles` in Firefox and locate your default profile's **Root Directory** (typically `/mnt/c/Users/<win-user>/AppData/Roaming/Mozilla/Firefox/Profiles/<profile>.default-release`).
+2. Copy `~/dotfiles/firefox/user.js` into that folder and restart Firefox.
