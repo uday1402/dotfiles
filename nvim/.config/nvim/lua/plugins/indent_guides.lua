@@ -21,43 +21,41 @@ return {
 
 		main = "ibl",
 
-		event = "VeryLazy",
+		event = { "BufReadPost", "BufNewFile" },
 
-		config = function()
-			require("ibl").setup({
-				indent = {
-					-- Character used to render vertical indentation guides
-					char = "│",
+		opts = {
+			indent = {
+				-- Character used to render vertical indentation guides
+				char = "│",
+			},
+
+			scope = {
+				-- Highlight the current code block / function scope using Treesitter
+				enabled = true,
+
+				-- Disable horizontal start/end boundary lines to keep editor clean
+				show_start = false,
+				show_end = false,
+			},
+
+			whitespace = {
+				-- Keep trail rendering consistent on blank lines
+				remove_blankline_trail = false,
+			},
+
+			exclude = {
+				-- Suppress indentation guides on utility panels, dashboards, and popups
+				filetypes = {
+					"help",
+					"alpha",
+					"dashboard",
+					"neo-tree",
+					"lazy",
+					"mason",
+					"notify",
+					"toggleterm",
 				},
-
-				scope = {
-					-- Highlight the current code block / function scope using Treesitter
-					enabled = true,
-
-					-- Disable horizontal start/end boundary lines to keep editor clean
-					show_start = false,
-					show_end = false,
-				},
-
-				whitespace = {
-					-- Keep trail rendering consistent on blank lines
-					remove_blankline_trail = false,
-				},
-
-				exclude = {
-					-- Suppress indentation guides on utility panels, dashboards, and popups
-					filetypes = {
-						"help",
-						"alpha",
-						"dashboard",
-						"neo-tree",
-						"lazy",
-						"mason",
-						"notify",
-						"toggleterm",
-					},
-				},
-			})
-		end,
+			},
+		},
 	},
 }

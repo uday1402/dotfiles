@@ -47,54 +47,38 @@ return {
 		-- ------------------------------------------------------------------------
 		-- Text Object Selections (Visual 'x' & Operator-Pending 'o' modes)
 		-- ------------------------------------------------------------------------
-
-		-- Functions: 'af' includes header/closing; 'if' targets body contents
-		vim.keymap.set({ "x", "o" }, "af", function()
-			select.select_textobject("@function.outer", "textobjects")
-		end, { desc = "Around function" })
-
-		vim.keymap.set({ "x", "o" }, "if", function()
-			select.select_textobject("@function.inner", "textobjects")
-		end, { desc = "Inner function" })
-
-		-- Classes: 'ac' includes class declaration; 'ic' targets inner definitions
-		vim.keymap.set({ "x", "o" }, "ac", function()
-			select.select_textobject("@class.outer", "textobjects")
-		end, { desc = "Around class" })
-
-		vim.keymap.set({ "x", "o" }, "ic", function()
-			select.select_textobject("@class.inner", "textobjects")
-		end, { desc = "Inner class" })
-
-		-- Parameters: 'aa' includes delimiter/comma; 'ia' targets parameter value only
-		vim.keymap.set({ "x", "o" }, "aa", function()
-			select.select_textobject("@parameter.outer", "textobjects")
-		end, { desc = "Around parameter" })
-
-		vim.keymap.set({ "x", "o" }, "ia", function()
-			select.select_textobject("@parameter.inner", "textobjects")
-		end, { desc = "Inner parameter" })
+		local select_maps = {
+			-- Functions: 'af' includes header/closing; 'if' targets body contents
+			{ "af", "@function.outer", "Around function" },
+			{ "if", "@function.inner", "Inner function" },
+			-- Classes: 'ac' includes class declaration; 'ic' targets inner definitions
+			{ "ac", "@class.outer", "Around class" },
+			{ "ic", "@class.inner", "Inner class" },
+			-- Parameters: 'aa' includes delimiter/comma; 'ia' targets parameter value only
+			{ "aa", "@parameter.outer", "Around parameter" },
+			{ "ia", "@parameter.inner", "Inner parameter" },
+		}
+		for _, m in ipairs(select_maps) do
+			vim.keymap.set({ "x", "o" }, m[1], function()
+				select.select_textobject(m[2], "textobjects")
+			end, { desc = m[3] })
+		end
 
 		-- ------------------------------------------------------------------------
 		-- Code Navigation Motions (Normal 'n', Visual 'x', & Operator 'o' modes)
 		-- ------------------------------------------------------------------------
-
-		-- Function jumping
-		vim.keymap.set({ "n", "x", "o" }, "]f", function()
-			move.goto_next_start("@function.outer", "textobjects")
-		end, { desc = "Next function start" })
-
-		vim.keymap.set({ "n", "x", "o" }, "[f", function()
-			move.goto_previous_start("@function.outer", "textobjects")
-		end, { desc = "Previous function start" })
-
-		-- Class jumping
-		vim.keymap.set({ "n", "x", "o" }, "]c", function()
-			move.goto_next_start("@class.outer", "textobjects")
-		end, { desc = "Next class start" })
-
-		vim.keymap.set({ "n", "x", "o" }, "[c", function()
-			move.goto_previous_start("@class.outer", "textobjects")
-		end, { desc = "Previous class start" })
+		local move_maps = {
+			-- Function jumping
+			{ "]f", move.goto_next_start, "@function.outer", "Next function start" },
+			{ "[f", move.goto_previous_start, "@function.outer", "Previous function start" },
+			-- Class jumping
+			{ "]c", move.goto_next_start, "@class.outer", "Next class start" },
+			{ "[c", move.goto_previous_start, "@class.outer", "Previous class start" },
+		}
+		for _, m in ipairs(move_maps) do
+			vim.keymap.set({ "n", "x", "o" }, m[1], function()
+				m[2](m[3], "textobjects")
+			end, { desc = m[4] })
+		end
 	end,
 }

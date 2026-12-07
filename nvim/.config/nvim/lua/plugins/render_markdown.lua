@@ -28,6 +28,8 @@
 --   • Exemption for transient floating scratch windows (buftype=nofile).
 -- ============================================================================
 
+local filetypes = { "markdown", "codecompanion" }
+
 return {
 	"MeanderingProgrammer/render-markdown.nvim",
 
@@ -37,7 +39,8 @@ return {
 	},
 
 	-- Load only when viewing Markdown files or CodeCompanion AI chat buffers
-	ft = { "markdown", "codecompanion" },
+	ft = filetypes,
+	cmd = "RenderMarkdown",
 
 	keys = {
 		{
@@ -61,11 +64,10 @@ return {
 			desc = "Markdown: Open debug log",
 		},
 	},
-	-- },
 
 	opts = {
 		-- Render in both active markdown documents and CodeCompanion chat buffers
-		file_types = { "markdown", "codecompanion" },
+		file_types = filetypes,
 
 		-- Headings: Render custom level icons (H1 - H6) with background highlights
 		heading = {

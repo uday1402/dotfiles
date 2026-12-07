@@ -101,46 +101,22 @@ return {
 
         sync_hover_highlights()
 
+        local hover_group = vim.api.nvim_create_augroup("user-hover", { clear = true })
+
         -- Re-apply highlights whenever the user switches colorschemes
         vim.api.nvim_create_autocmd("ColorScheme", {
+            group = hover_group,
             callback = sync_hover_highlights,
         })
 
         -- Close hover window with <Esc> or q when focused inside it
         vim.api.nvim_create_autocmd("WinEnter", {
+            group = hover_group,
             callback = function()
                 if vim.w[0].hover_preview then
                     vim.keymap.set("n", "<Esc>", "<cmd>close<cr>", { buffer = 0, silent = true, nowait = true })
                 end
             end,
         })
-
-        -- Press K to open hover documentation. If already open, pressing K a
-        -- second time focuses inside the popup window to scroll or copy text.
-        vim.keymap.set("n", "K", function()
-            local bufnr = vim.api.nvim_get_current_buf()
-            local hover_win = vim.b[bufnr].hover_preview
-            if hover_win and vim.api.nvim_win_is_valid(hover_win) then
-                hover.enter()
-            else
-                hover.open()
-                -- Enforce matching theme winhighlight on the newly created popup
-                vim.schedule(function()
-                    local win = vim.b[bufnr].hover_preview
-                    if win and vim.api.nvim_win_is_valid(win) then
-                        vim.wo[win].winhighlight = "Normal:HoverWindow,NormalFloat:HoverWindow,FloatBorder:HoverBorder,FloatTitle:FloatTitle"
-                    end
-                end)
-            end
-        end, { desc = "Hover: Open / focus documentation" })
-
-        -- Interactive selector & cycling when multiple sources are available
-        vim.keymap.set("n", "gK", hover.select, { desc = "Hover: Select documentation source" })
-        vim.keymap.set("n", "[K", function()
-            hover.switch("previous")
-        end, { desc = "Hover: Previous source" })
-        vim.keymap.set("n", "]K", function()
-            hover.switch("next")
-        end, { desc = "Hover: Next source" })
     end,
 }

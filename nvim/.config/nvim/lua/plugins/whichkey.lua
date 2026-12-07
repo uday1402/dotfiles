@@ -42,6 +42,8 @@ return {
 
 			spec = {
 				{ "<leader>t", group = "[T]oggle" },
+				{ "<leader>g", group = "[G]it", mode = { "n", "v" } },
+				{ "<leader>gh", group = "Git [H]unk", mode = { "n", "v" } },
 				{ "<leader>h", group = "Git [H]unk", mode = { "n", "v" } },
 				{ "<leader>d", group = "[D]ebug / Diagnostics", mode = { "n" } },
 				{ "<leader>b", group = "[B]atabase", mode = { "n" } },

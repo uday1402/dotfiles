@@ -2,6 +2,9 @@
 # Single-line, minimal prompt with directory, git branch, and > indicator
 format = """$directory$git_branch$git_status$python$character"""
 
+# Cap directory scan time for faster prompts (especially on /mnt/c)
+scan_timeout = 10
+
 # Disable blank line at start of prompt
 add_newline = false
 
@@ -39,6 +42,7 @@ format = '[$symbol$branch]($style) '
 [git_status]
 style = "bold #e0544a"
 format = '([$all_status$ahead_behind]($style) )'
+ignore_submodules = true
 conflicted = "="
 ahead = "⇡${count}"
 behind = "⇣${count}"
@@ -52,4 +56,7 @@ deleted = "✘"
 # Python virtual environment indicator (only visible when a venv is activated)
 [python]
 style = "bold #8abeb7"
-format = '[(\($virtualenv\))]($style) '
+detect_extensions = []
+detect_files = []
+detect_folders = []
+format = '[(\($virtualenv\) )]($style)'

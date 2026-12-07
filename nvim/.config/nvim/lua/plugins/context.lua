@@ -14,7 +14,7 @@
 
 return {
 	"nvim-treesitter/nvim-treesitter-context",
-	event = "VeryLazy",
+	event = { "BufReadPost", "BufNewFile" },
 	opts = {
 		-- Enable sticky context headers
 		enable = true,

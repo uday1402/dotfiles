@@ -21,20 +21,20 @@ opt.showmode = false
 
 -- Indentations
 opt.smartindent = true
-vim.o.breakindent = true
+opt.breakindent = true
 
-vim.opt.wrap = true
-vim.opt.linebreak = true
-vim.opt.showbreak = "↪ "
+opt.wrap = true
+opt.linebreak = true
+opt.showbreak = "↪ "
 
 -- show preview as you type the commands
-vim.o.inccommand = "split"
+opt.inccommand = "split"
 
 -- Show which line your cursor is on
-vim.o.cursorline = true
+opt.cursorline = true
 
 -- cursor shape
-vim.o.guicursor = "n-v-c:block-blinkon0,i:block-blinkwait700-blinkon250-blinkoff400"
+opt.guicursor = "n-v-c:block-blinkon0,i:block-blinkwait700-blinkon250-blinkoff400"
 
 -- Keep the cursor constrained to actual text (disable virtual editing)
 opt.virtualedit = ""
@@ -45,7 +45,7 @@ opt.mousescroll = { "ver:1", "hor:1" }
 
 -- Clipboard integration
 vim.schedule(function()
-	vim.o.clipboard = "unnamedplus"
+	opt.clipboard = "unnamedplus"
 end)
 
 -- Search behavior
@@ -67,23 +67,23 @@ opt.undofile = true
 
 -- Faster updates
 opt.updatetime = 250
-vim.o.timeoutlen = 300
+opt.timeoutlen = 300
 
 -- Show invisible characters
 opt.list = true
-vim.opt.listchars = { tab = "│ ", trail = "·", nbsp = "␣" }
+opt.listchars = { tab = "│ ", trail = "·", nbsp = "␣" }
 
 -- Disable swap files
 opt.swapfile = false
 opt.backup = false
 
 -- signcolumn for gutter marks
-vim.o.signcolumn = "yes"
+opt.signcolumn = "yes"
 
 vim.g.have_nerd_font = true
 
 -- see :help confirm
-vim.o.confirm = true
+opt.confirm = true
 
 -- Compose needs its own filetype so yamlls cannot compete with the compose LSP.
 vim.filetype.add({

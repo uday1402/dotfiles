@@ -157,19 +157,21 @@ M.default_models = {
 	},
 }
 
+local function is_free_model(id)
+	return type(id) == "string" and (id:find(":free", 1, true) ~= nil or id == "openrouter/free")
+end
+
 ---Format raw item (string slug or table) into a standard ModelEntry
 ---@param item string|table
 ---@return ModelEntry
 function M.normalize_model(item)
 	if type(item) == "string" then
 		local slug = vim.trim(item)
-		local raw = slug:match("/(.*)") or slug
-		raw = raw:gsub(":free", "")
-		raw = raw:gsub("%-", " "):gsub("_", " ")
+		local raw = (slug:match("/(.*)") or slug):gsub(":free", ""):gsub("[%-%_]", " ")
 		local pretty = raw:gsub("(%a)([%w_']*)", function(first, rest)
 			return first:upper() .. rest
 		end)
-		local is_free = slug:find(":free") ~= nil or slug == "openrouter/free"
+		local is_free = is_free_model(slug)
 		return {
 			id = slug,
 			name = pretty,
@@ -177,7 +179,7 @@ function M.normalize_model(item)
 			icon = is_free and "🆓" or "💎",
 		}
 	elseif type(item) == "table" then
-		local is_free = (item.id and item.id:find(":free") ~= nil) or item.id == "openrouter/free"
+		local is_free = is_free_model(item.id)
 		return {
 			id = item.id or "unknown",
 			name = item.name or item.id or "Unknown Model",
@@ -265,7 +267,7 @@ end
 function M.status()
 	local entry = M.models[M._current_idx]
 	if entry then
-		local badge = (entry.id:find(":free") or entry.id == "openrouter/free") and "🆓" or "💎"
+		local badge = is_free_model(entry.id) and "🆓" or "💎"
 		return string.format("%s %s", badge, entry.name)
 	end
 	return "🤖 Free AI"
@@ -374,6 +376,8 @@ local function is_current(original_idx)
 end
 
 local function close_picker()
+	pcall(vim.api.nvim_del_augroup_by_name, "AiPickerAutoClose")
+	pcall(vim.api.nvim_del_augroup_by_name, "AiPickerLiveFilter")
 	for _, w in pairs(_wins) do
 		if vim.api.nvim_win_is_valid(w) then
 			pcall(vim.api.nvim_win_close, w, true)
@@ -390,6 +394,10 @@ local function close_picker()
 	_cursor = 1
 end
 
+local function hl_line(buf, group, line, col_start, col_end)
+	vim.hl.range(buf, ns, group, { line, col_start }, { line, col_end })
+end
+
 -- ── Rendering ───────────────────────────────────────────────────────
 
 local function render_results()
@@ -404,7 +412,7 @@ local function render_results()
 
 	for i, m in ipairs(filtered) do
 		local active = is_current(indices[i]) and " ● " or "   "
-		local is_free = m.id:find(":free") ~= nil or m.id == "openrouter/free"
+		local is_free = is_free_model(m.id)
 		local badge = is_free and " 🆓" or " 💎"
 		local icon = m.icon and (m.icon .. " ") or ""
 		local line = string.format("%s%s%-28s %s%s", active, icon, m.name, m.desc, badge)
@@ -435,12 +443,11 @@ local function render_results()
 	vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
 	for _, h in ipairs(hl_marks) do
 		if h.is_active then
-			vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerCurrent", h.line_idx, 0, 5)
+			hl_line(buf, "AiPickerCurrent", h.line_idx, 0, 5)
 		end
-		vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerModelName", h.line_idx, h.name_start, h.name_end)
-		vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerModelDesc", h.line_idx, h.desc_start, h.desc_end)
-		local badge_hl = h.is_free and "AiPickerFree" or "AiPickerPremium"
-		vim.api.nvim_buf_add_highlight(buf, ns, badge_hl, h.line_idx, h.badge_start, h.badge_end)
+		hl_line(buf, "AiPickerModelName", h.line_idx, h.name_start, h.name_end)
+		hl_line(buf, "AiPickerModelDesc", h.line_idx, h.desc_start, h.desc_end)
+		hl_line(buf, h.is_free and "AiPickerFree" or "AiPickerPremium", h.line_idx, h.badge_start, h.badge_end)
 	end
 
 	if _cursor > #filtered then
@@ -507,18 +514,18 @@ local function render_preview()
 	vim.bo[buf].modifiable = false
 
 	vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-	vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerModelName", 1, 0, -1)
-	vim.api.nvim_buf_add_highlight(buf, ns, is_current(orig_idx) and "AiPickerCurrent" or "AiPickerModelDesc", 3, 16, -1)
-	vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerFree", 4, 16, -1)
-	vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerPreviewKey", 3, 2, 16)
-	vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerPreviewKey", 4, 2, 16)
-	vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerPreviewKey", 5, 2, 16)
-	vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerPreviewKey", 7, 0, -1)
-	vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerPreviewVal", 8, 2, -1)
-	vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerPreviewKey", 10, 0, -1)
-	vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerPreviewVal", 11, 2, -1)
-	vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerPreviewKey", 13, 0, -1)
-	vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerPreviewKey", 19, 0, -1)
+	hl_line(buf, "AiPickerModelName", 1, 0, -1)
+	hl_line(buf, is_current(orig_idx) and "AiPickerCurrent" or "AiPickerModelDesc", 3, 16, -1)
+	hl_line(buf, "AiPickerFree", 4, 16, -1)
+	hl_line(buf, "AiPickerPreviewKey", 3, 2, 16)
+	hl_line(buf, "AiPickerPreviewKey", 4, 2, 16)
+	hl_line(buf, "AiPickerPreviewKey", 5, 2, 16)
+	hl_line(buf, "AiPickerPreviewKey", 7, 0, -1)
+	hl_line(buf, "AiPickerPreviewVal", 8, 2, -1)
+	hl_line(buf, "AiPickerPreviewKey", 10, 0, -1)
+	hl_line(buf, "AiPickerPreviewVal", 11, 2, -1)
+	hl_line(buf, "AiPickerPreviewKey", 13, 0, -1)
+	hl_line(buf, "AiPickerPreviewKey", 19, 0, -1)
 end
 
 local function render_prompt()
@@ -532,7 +539,7 @@ local function render_prompt()
 	vim.bo[buf].modifiable = false
 
 	vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-	vim.api.nvim_buf_add_highlight(buf, ns, "AiPickerPromptPrefix", 0, 0, 3)
+	hl_line(buf, "AiPickerPromptPrefix", 0, 0, 3)
 end
 
 -- ── Selection Action ────────────────────────────────────────────────
@@ -589,11 +596,7 @@ local function start_filter()
 			buffer = buf,
 			callback = function()
 				local line = vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] or ""
-				local text = line:gsub("^%s*", "")
-				if text:sub(1, #"") == "" then
-					text = text:sub(#"" + 1)
-				end
-				_filter = vim.trim(text)
+				_filter = vim.trim(line)
 				_cursor = 1
 				render_results()
 				render_preview()
@@ -626,24 +629,41 @@ end
 
 local function setup_keymaps(buf)
 	local opts = { buffer = buf, nowait = true, silent = true }
+	local next_item = function() move_cursor(1) end
+	local prev_item = function() move_cursor(-1) end
 
-	vim.keymap.set("n", "j", function() move_cursor(1) end, opts)
-	vim.keymap.set("n", "k", function() move_cursor(-1) end, opts)
-	vim.keymap.set("n", "<C-j>", function() move_cursor(1) end, opts)
-	vim.keymap.set("n", "<C-k>", function() move_cursor(-1) end, opts)
-	vim.keymap.set("n", "<Down>", function() move_cursor(1) end, opts)
-	vim.keymap.set("n", "<Up>", function() move_cursor(-1) end, opts)
-	vim.keymap.set("n", "<CR>", select_current, opts)
-	vim.keymap.set("n", "<C-y>", select_current, opts)
-	vim.keymap.set("n", "l", select_current, opts)
-	vim.keymap.set("n", "/", start_filter, opts)
-	vim.keymap.set("n", "i", start_filter, opts)
-	vim.keymap.set("n", "q", close_picker, opts)
-	vim.keymap.set("n", "<Esc>", close_picker, opts)
-	vim.keymap.set("n", "<C-c>", close_picker, opts)
+	local bindings = {
+		{ { "j", "<C-j>", "<Down>" }, next_item },
+		{ { "k", "<C-k>", "<Up>" }, prev_item },
+		{ { "<CR>", "<C-y>", "l" }, select_current },
+		{ { "/", "i" }, start_filter },
+		{ { "q", "<Esc>", "<C-c>" }, close_picker },
+	}
+	for _, entry in ipairs(bindings) do
+		for _, lhs in ipairs(entry[1]) do
+			vim.keymap.set("n", lhs, entry[2], opts)
+		end
+	end
 end
 
 -- ── Main Open Entrypoint ────────────────────────────────────────────
+
+local function open_scratch_float(enter, win_cfg, wo_opts)
+	local buf = vim.api.nvim_create_buf(false, true)
+	vim.bo[buf].bufhidden = "wipe"
+	vim.bo[buf].buftype = "nofile"
+	local win = vim.api.nvim_open_win(buf, enter, vim.tbl_extend("force", {
+		relative = "editor",
+		style = "minimal",
+		border = "rounded",
+		title_pos = "center",
+		zindex = 60,
+	}, win_cfg))
+	for k, v in pairs(wo_opts) do
+		vim.wo[win][k] = v
+	end
+	return buf, win
+end
 
 function M.open()
 	if _wins.results and vim.api.nvim_win_is_valid(_wins.results) then
@@ -666,62 +686,41 @@ function M.open()
 	local results_height = total_height - prompt_height - 2
 
 	-- 1. Prompt Window
-	local prompt_buf = vim.api.nvim_create_buf(false, true)
-	vim.bo[prompt_buf].bufhidden = "wipe"
-	vim.bo[prompt_buf].buftype = "nofile"
-	local prompt_win = vim.api.nvim_open_win(prompt_buf, false, {
-		relative = "editor",
+	local prompt_buf, prompt_win = open_scratch_float(false, {
 		row = start_row,
 		col = start_col,
 		width = results_width,
 		height = prompt_height,
-		style = "minimal",
-		border = "rounded",
 		title = " 🔍 Filter Free Models (/ or i to type) ",
-		title_pos = "center",
-		zindex = 60,
+	}, {
+		cursorline = false,
+		winhighlight = "Normal:AiPickerNormal,FloatBorder:AiPickerBorder,FloatTitle:AiPickerTitle",
 	})
-	vim.wo[prompt_win].cursorline = false
-	vim.wo[prompt_win].winhighlight = "Normal:AiPickerNormal,FloatBorder:AiPickerBorder,FloatTitle:AiPickerTitle"
 
 	-- 2. Results Window (Focused)
-	local results_buf = vim.api.nvim_create_buf(false, true)
-	vim.bo[results_buf].bufhidden = "wipe"
-	vim.bo[results_buf].buftype = "nofile"
-	local results_win = vim.api.nvim_open_win(results_buf, true, {
-		relative = "editor",
+	local results_buf, results_win = open_scratch_float(true, {
 		row = start_row + prompt_height + 2,
 		col = start_col,
 		width = results_width,
 		height = results_height,
-		style = "minimal",
-		border = "rounded",
 		title = " 🆓 Active Free Models (<CR> to select) ",
-		title_pos = "center",
-		zindex = 60,
+	}, {
+		cursorline = true,
+		winhighlight = "Normal:AiPickerNormal,FloatBorder:AiPickerBorder,FloatTitle:AiPickerResultTitle,CursorLine:AiPickerSelection",
 	})
-	vim.wo[results_win].cursorline = true
-	vim.wo[results_win].winhighlight = "Normal:AiPickerNormal,FloatBorder:AiPickerBorder,FloatTitle:AiPickerResultTitle,CursorLine:AiPickerSelection"
 
 	-- 3. Preview Window
-	local preview_buf = vim.api.nvim_create_buf(false, true)
-	vim.bo[preview_buf].bufhidden = "wipe"
-	vim.bo[preview_buf].buftype = "nofile"
-	local preview_win = vim.api.nvim_open_win(preview_buf, false, {
-		relative = "editor",
+	local preview_buf, preview_win = open_scratch_float(false, {
 		row = start_row,
 		col = start_col + results_width + 2,
 		width = preview_width,
 		height = total_height,
-		style = "minimal",
-		border = "rounded",
 		title = " 📋 Free Model Preview ",
-		title_pos = "center",
-		zindex = 60,
+	}, {
+		cursorline = false,
+		wrap = true,
+		winhighlight = "Normal:AiPickerNormal,FloatBorder:AiPickerBorder,FloatTitle:AiPickerPreviewTitle",
 	})
-	vim.wo[preview_win].cursorline = false
-	vim.wo[preview_win].wrap = true
-	vim.wo[preview_win].winhighlight = "Normal:AiPickerNormal,FloatBorder:AiPickerBorder,FloatTitle:AiPickerPreviewTitle"
 
 	_bufs = { results = results_buf, prompt = prompt_buf, preview = preview_buf }
 	_wins = { results = results_win, prompt = prompt_win, preview = preview_win }
@@ -737,6 +736,7 @@ function M.open()
 
 	-- Auto-close when moving focus away
 	vim.api.nvim_create_autocmd("WinLeave", {
+		group = vim.api.nvim_create_augroup("AiPickerAutoClose", { clear = true }),
 		callback = function()
 			vim.defer_fn(function()
 				local cur = vim.api.nvim_get_current_win()
@@ -746,7 +746,6 @@ function M.open()
 				end
 			end, 100)
 		end,
-		once = true,
 	})
 end
 

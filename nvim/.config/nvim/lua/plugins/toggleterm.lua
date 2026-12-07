@@ -85,6 +85,7 @@ return {
 			end
 
 			vim.api.nvim_create_autocmd("TermOpen", {
+				group = vim.api.nvim_create_augroup("user-toggleterm-keymaps", { clear = true }),
 				pattern = "term://*toggleterm#*",
 				callback = function(args)
 					set_terminal_keymaps(args.buf)
@@ -92,8 +93,8 @@ return {
 			})
 
 			-- Interactive picker to view and switch between all active terminals
-			local Terminal = require("toggleterm.terminal").Terminal
 			local terminal_module = require("toggleterm.terminal")
+			local Terminal = terminal_module.Terminal
 
 			local function select_active_terminal()
 				local terms = terminal_module.get_all(true)
@@ -137,11 +138,6 @@ return {
 
 			-- Interactive terminal picker under [F]ind group
 			vim.keymap.set("n", "<leader>fl", select_active_terminal, { desc = "Find active terminals" })
-
-			-- Terminal layout splits under [T]erminal group
-			vim.keymap.set("n", "<leader>Th", "<cmd>ToggleTerm direction=horizontal<cr>", { desc = "Horizontal terminal split" })
-			vim.keymap.set("n", "<leader>Tv", "<cmd>ToggleTerm direction=vertical<cr>", { desc = "Vertical terminal split" })
-			vim.keymap.set("n", "<leader>Ta", "<cmd>ToggleTermToggleAll<cr>", { desc = "Toggle all terminals" })
 		end,
 	},
 }

@@ -31,6 +31,7 @@ return {
 	{
 		"echasnovski/mini.nvim",
 		version = false,
+		event = "VeryLazy",
 
 		config = function()
 			local animate = require("mini.animate")

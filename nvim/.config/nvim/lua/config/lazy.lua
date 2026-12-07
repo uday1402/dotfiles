@@ -28,4 +28,19 @@ require("lazy").setup({
     rocks = {
         enabled = false,
     },
+    -- Skip unused built-in runtime plugins to reduce startup I/O
+    -- (keep matchparen for bracket matching and rplugin for wilder.nvim)
+    performance = {
+        rtp = {
+            disabled_plugins = {
+                "gzip",
+                "matchit",
+                "netrwPlugin",
+                "tarPlugin",
+                "tohtml",
+                "tutor",
+                "zipPlugin",
+            },
+        },
+    },
 })

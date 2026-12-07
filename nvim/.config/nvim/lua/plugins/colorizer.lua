@@ -15,36 +15,28 @@
 --   :ColorizerReloadAllBuffers - Force refresh color highlights across all buffers
 -- ============================================================================
 
+-- Web development and frontend filetypes where colorizer is active
+local filetypes = {
+	"css",
+	"scss",
+	"less",
+	"html",
+	"javascriptreact",
+	"typescriptreact",
+	"javascript",
+	"typescript",
+	"vue",
+	"svelte",
+}
+
 return {
 	"catgoose/nvim-colorizer.lua",
 
 	-- Lazy-load on web development and frontend filetypes
-	ft = {
-		"css",
-		"scss",
-		"less",
-		"html",
-		"javascriptreact",
-		"typescriptreact",
-		"javascript",
-		"typescript",
-		"vue",
-		"svelte",
-	},
+	ft = filetypes,
 
 	opts = {
-		filetypes = {
-			"css",
-			"scss",
-			"less",
-			"html",
-			"javascriptreact",
-			"typescriptreact",
-			"javascript",
-			"typescript",
-			"vue",
-			"svelte",
-		},
+		filetypes = filetypes,
 
 		options = {
 			parsers = {

@@ -101,6 +101,7 @@ return {
 	-- ------------------------------------------------------------------------
 	{
 		"mason-org/mason.nvim",
+		cmd = { "Mason", "MasonInstall", "MasonUninstall", "MasonUpdate", "MasonLog" },
 		opts = {},
 	},
 
@@ -173,10 +174,9 @@ return {
 	{
 		"WhoIsSethDaniel/mason-tool-installer.nvim",
 		event = "VeryLazy",
+		cmd = { "MasonToolsInstall", "MasonToolsUpdate", "MasonToolsClean" },
 		dependencies = {
 			"mason-org/mason.nvim",
-			"mason-org/mason-lspconfig.nvim",
-			"jay-babu/mason-nvim-dap.nvim",
 		},
 		opts = {
 			ensure_installed = ensured_tools,
@@ -185,10 +185,13 @@ return {
 			auto_update = false,
 			run_on_start = true,
 			start_delay = 3000, -- Delay in ms to keep initial Neovim startup instantaneous
+			-- `ensured_tools` already uses canonical Mason package names, so skip
+			-- loading mason-lspconfig / mason-nvim-dap (and nvim-dap) just for name mapping.
+			integrations = {
+				["mason-lspconfig"] = false,
+				["mason-nvim-dap"] = false,
+			},
 		},
-		config = function(_, opts)
-			require("mason-tool-installer").setup(opts)
-		end,
 	},
 
 	-- ------------------------------------------------------------------------
@@ -207,8 +210,5 @@ return {
 			ensure_installed = {},
 			automatic_installation = false,
 		},
-		config = function(_, opts)
-			require("mason-nvim-dap").setup(opts)
-		end,
 	},
 }

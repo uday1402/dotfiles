@@ -1,6 +1,35 @@
+local M = {}
+
 local state_file = vim.fs.joinpath(vim.fn.stdpath("state"), "last-colorscheme")
+local augroup = vim.api.nvim_create_augroup("user-colorscheme", { clear = true })
 
 vim.opt.termguicolors = true
+
+local transparent_groups = {
+	"Normal", "NormalNC", "NormalFloat", "FloatBorder", "FloatTitle",
+	"FloatShadow", "FloatShadowThrough", "SignColumn", "LineNr", "CursorLineNr",
+	"EndOfBuffer", "MsgArea", "MsgSeparator", "WinSeparator", "VertSplit",
+	"StatusLine", "StatusLineNC", "TabLine", "TabLineFill", "TabLineSel",
+	"WinBar", "WinBarNC", "Pmenu",
+	"TelescopeNormal", "TelescopeBorder", "TelescopeTitle",
+	"TelescopePromptNormal", "TelescopePromptBorder", "TelescopePromptPrefix",
+	"TelescopeResultsNormal", "TelescopeResultsBorder",
+	"TelescopePreviewNormal", "TelescopePreviewBorder",
+	"NeoTreeNormal", "NeoTreeNormalNC", "NeoTreeEndOfBuffer", "NeoTreeWinSeparator",
+	"NeoTreeFloatNormal", "NeoTreeFloatBorder", "NeoTreeFloatTitle",
+	"BlinkCmpMenu", "BlinkCmpMenuBorder", "BlinkCmpDoc", "BlinkCmpDocBorder",
+	"BlinkCmpSignatureHelp", "BlinkCmpSignatureHelpBorder",
+	"WhichKeyNormal", "WhichKeyBorder", "WhichKeyTitle",
+	"TroubleNormal", "TroubleNormalNC", "LspTroubleNormal",
+	"GlanceWinBarFilename", "GlanceWinBarFilepath", "GlanceWinBarTitle",
+	"GlanceListNormal", "GlanceListBorderBottom", "GlanceListEndOfBuffer",
+	"GlancePreviewNormal", "GlancePreviewBorderBottom", "GlancePreviewEndOfBuffer",
+	"GlanceBorderTop", "GlanceIndent", "GlanceFoldIcon",
+	"FzfLuaNormal", "FzfLuaBorder",
+	"TreesitterContext", "TreesitterContextLineNumber",
+	"AiPickerNormal", "AiPickerBorder",
+	"HoverWindow", "HoverBorder",
+}
 
 local function apply_everblush_black()
 	local black = "#000000"
@@ -19,9 +48,8 @@ local function apply_everblush_black()
 	local navy_select = "#30375c"
 
 	-- Replace any default #141b1e background with transparent across all highlights
-	for name, _ in pairs(vim.api.nvim_get_hl(0, {})) do
-		local hl = vim.api.nvim_get_hl(0, { name = name, link = false })
-		if hl.bg and string.format("#%06x", hl.bg) == "#141b1e" then
+	for name, hl in pairs(vim.api.nvim_get_hl(0, { link = false })) do
+		if hl.bg == 0x141b1e then
 			hl.bg = nil
 			vim.api.nvim_set_hl(0, name, hl)
 		end
@@ -208,8 +236,8 @@ local function apply_everblush_black()
 	}
 
 	package.loaded["lualine.themes.everblush"] = lualine_theme
-	local ok, lualine = pcall(require, "lualine")
-	if ok then
+	local lualine = package.loaded["lualine"]
+	if lualine then
 		pcall(lualine.setup, {
 			options = {
 				theme = lualine_theme,
@@ -219,41 +247,19 @@ local function apply_everblush_black()
 end
 
 local function make_transparent()
-	local transparent_groups = {
-		"Normal", "NormalNC", "NormalFloat", "FloatBorder", "FloatTitle",
-		"FloatShadow", "FloatShadowThrough", "SignColumn", "LineNr", "CursorLineNr",
-		"EndOfBuffer", "MsgArea", "MsgSeparator", "WinSeparator", "VertSplit",
-		"StatusLine", "StatusLineNC", "TabLine", "TabLineFill", "TabLineSel",
-		"WinBar", "WinBarNC", "Pmenu",
-		"TelescopeNormal", "TelescopeBorder", "TelescopeTitle",
-		"TelescopePromptNormal", "TelescopePromptBorder", "TelescopePromptPrefix",
-		"TelescopeResultsNormal", "TelescopeResultsBorder",
-		"TelescopePreviewNormal", "TelescopePreviewBorder",
-		"NeoTreeNormal", "NeoTreeNormalNC", "NeoTreeEndOfBuffer", "NeoTreeWinSeparator",
-		"NeoTreeFloatNormal", "NeoTreeFloatBorder", "NeoTreeFloatTitle",
-		"BlinkCmpMenu", "BlinkCmpMenuBorder", "BlinkCmpDoc", "BlinkCmpDocBorder",
-		"BlinkCmpSignatureHelp", "BlinkCmpSignatureHelpBorder",
-		"WhichKeyNormal", "WhichKeyBorder", "WhichKeyTitle",
-		"TroubleNormal", "TroubleNormalNC", "LspTroubleNormal",
-		"GlanceWinBarFilename", "GlanceWinBarFilepath", "GlanceWinBarTitle",
-		"GlanceListNormal", "GlanceListBorderBottom", "GlanceListEndOfBuffer",
-		"GlancePreviewNormal", "GlancePreviewBorderBottom", "GlancePreviewEndOfBuffer",
-		"GlanceBorderTop", "GlanceIndent", "GlanceFoldIcon",
-		"FzfLuaNormal", "FzfLuaBorder",
-		"TreesitterContext", "TreesitterContextLineNumber",
-		"AiPickerNormal", "AiPickerBorder",
-		"HoverWindow", "HoverBorder",
-	}
 	for _, group in ipairs(transparent_groups) do
 		local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
-		hl.bg = nil
-		vim.api.nvim_set_hl(0, group, hl)
+		if hl.bg ~= nil then
+			hl.bg = nil
+			vim.api.nvim_set_hl(0, group, hl)
+		end
 	end
 	vim.api.nvim_set_hl(0, "CursorLine", { bg = "#252a45" })
 	vim.api.nvim_set_hl(0, "CursorColumn", { bg = "#252a45" })
 end
 
-local function get_transparent_lualine_theme()
+-- Dynamically generates a transparent lualine theme matching the editor background
+function M.get_transparent_lualine_theme()
 	local colors_name = vim.g.colors_name or "auto"
 	if colors_name == "everblush" and package.loaded["lualine.themes.everblush"] then
 		return package.loaded["lualine.themes.everblush"]
@@ -266,19 +272,12 @@ local function get_transparent_lualine_theme()
 	end
 
 	local theme = vim.deepcopy(auto)
-	for _, mode in pairs(theme) do
+	for mode_name, mode in pairs(theme) do
 		if type(mode) == "table" then
 			for sname, s in pairs(mode) do
-				if type(s) == "table" and sname ~= "a" then
+				if type(s) == "table" and (mode_name == "inactive" or sname ~= "a") then
 					s.bg = "NONE"
 				end
-			end
-		end
-	end
-	if theme.inactive then
-		for _, s in pairs(theme.inactive) do
-			if type(s) == "table" then
-				s.bg = "NONE"
 			end
 		end
 	end
@@ -286,16 +285,19 @@ local function get_transparent_lualine_theme()
 end
 
 vim.api.nvim_create_autocmd("ColorScheme", {
+	group = augroup,
 	callback = function(args)
 		if args.match == "everblush" then
 			apply_everblush_black()
 		else
 			make_transparent()
-			local ok, lualine = pcall(require, "lualine")
-			if ok then
+			-- Only refresh lualine if it is already loaded; otherwise lualine.lua
+			-- picks up the transparent theme when it lazy-loads on VeryLazy.
+			local lualine = package.loaded["lualine"]
+			if lualine then
 				pcall(lualine.setup, {
 					options = {
-						theme = get_transparent_lualine_theme(),
+						theme = M.get_transparent_lualine_theme(),
 					},
 				})
 			end
@@ -309,9 +311,6 @@ local function restore_last_colorscheme()
 
 	if colorscheme and colorscheme ~= "" then
 		pcall(vim.cmd.colorscheme, colorscheme)
-		if colorscheme == "everblush" then
-			apply_everblush_black()
-		end
 	end
 end
 
@@ -320,6 +319,7 @@ if package.loaded["lazy"] then
 	restore_last_colorscheme()
 else
 	vim.api.nvim_create_autocmd("User", {
+		group = augroup,
 		pattern = "LazyDone",
 		once = true,
 		nested = true,
@@ -328,6 +328,7 @@ else
 end
 
 vim.api.nvim_create_autocmd("VimLeavePre", {
+	group = augroup,
 	callback = function()
 		local colorscheme = vim.g.colors_name
 		if colorscheme and colorscheme ~= "" then
@@ -338,3 +339,5 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
 		end
 	end,
 })
+
+return M

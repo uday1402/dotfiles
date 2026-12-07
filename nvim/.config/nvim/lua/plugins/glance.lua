@@ -106,11 +106,5 @@ return {
 		}
 
 		glance.setup(opts)
-
-		-- LSP Navigation Mappings using Glance's interactive peek window
-		vim.keymap.set("n", "gd", "<cmd>Glance definitions<cr>", { desc = "Glance definitions" })
-		vim.keymap.set("n", "gr", "<cmd>Glance references<cr>", { desc = "Glance references" })
-		vim.keymap.set("n", "gy", "<cmd>Glance type_definitions<cr>", { desc = "Glance type definitions" })
-		vim.keymap.set("n", "gi", "<cmd>Glance implementations<cr>", { desc = "Glance implementations" })
 	end,
 }

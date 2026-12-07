@@ -59,30 +59,23 @@ local format_on_save_filetypes = {
 }
 
 local function toggle_autoformat(bufnr)
+	local disabled
 	if bufnr then
 		local current = vim.b[bufnr].disable_autoformat
-		if current == nil then
-			current = vim.g.disable_autoformat
-		end
-		vim.b[bufnr].disable_autoformat = not current
-		local state = vim.b[bufnr].disable_autoformat and "disabled" or "enabled"
-		vim.notify("Buffer autoformat " .. state, vim.log.levels.INFO, { title = "Formatting" })
+		disabled = not (current == nil and vim.g.disable_autoformat or current)
+		vim.b[bufnr].disable_autoformat = disabled
 	else
-		vim.g.disable_autoformat = not vim.g.disable_autoformat
-		local state = vim.g.disable_autoformat and "disabled" or "enabled"
-		vim.notify("Global autoformat " .. state, vim.log.levels.INFO, { title = "Formatting" })
+		disabled = not vim.g.disable_autoformat
+		vim.g.disable_autoformat = disabled
 	end
+	local scope = bufnr and "Buffer" or "Global"
+	vim.notify(scope .. " autoformat " .. (disabled and "disabled" or "enabled"), vim.log.levels.INFO, { title = "Formatting" })
 end
 
 return {
 	"stevearc/conform.nvim",
 	event = { "BufWritePre" },
-	cmd = {
-		"ConformInfo",
-		"FormatToggle",
-		"FormatEnable",
-		"FormatDisable",
-	},
+	cmd = { "ConformInfo" },
 
 	keys = {
 		{

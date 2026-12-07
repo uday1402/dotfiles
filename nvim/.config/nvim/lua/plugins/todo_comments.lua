@@ -34,7 +34,8 @@
 return {
 	{
 		"folke/todo-comments.nvim",
-		event = "VeryLazy",
+		event = { "BufReadPost", "BufNewFile" },
+		cmd = { "TodoTelescope", "TodoQuickFix", "TodoLocList", "TodoTrouble" },
 		dependencies = {
 			"nvim-lua/plenary.nvim",
 		},

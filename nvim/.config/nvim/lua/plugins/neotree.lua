@@ -40,48 +40,57 @@ return {
 
 		cmd = "Neotree",
 
+		init = function()
+			-- Load Neo-tree automatically when Neovim is launched on a directory (e.g. `nvim .`)
+			-- since netrwPlugin is disabled for faster startup.
+			if vim.fn.argc(-1) == 1 then
+				local stat = vim.uv.fs_stat(vim.fn.argv(0))
+				if stat and stat.type == "directory" then
+					require("neo-tree")
+				end
+			end
+		end,
+
 		keys = {
 			{ "<leader>e", "<cmd>Neotree toggle<CR>", desc = "Toggle file explorer" },
 			{ "<leader>o", "<cmd>Neotree focus reveal<CR>", desc = "Reveal current file in explorer" },
 		},
 
-		config = function()
-			require("neo-tree").setup({
-				-- Automatically close Neo-tree if it is the last window remaining open
-				close_if_last_window = true,
-				popup_border_style = "rounded",
+		opts = {
+			-- Automatically close Neo-tree if it is the last window remaining open
+			close_if_last_window = true,
+			popup_border_style = "rounded",
 
-				-- Show Git change indicators and LSP diagnostics inline next to filenames
-				enable_git_status = true,
-				enable_diagnostics = true,
+			-- Show Git change indicators and LSP diagnostics inline next to filenames
+			enable_git_status = true,
+			enable_diagnostics = true,
 
-				filesystem = {
-					-- Automatically highlight and expand to active buffer when switching files
-					follow_current_file = {
-						enabled = true,
-					},
-					-- Replace Vim's built-in netrw when opening directories (e.g. nvim .)
-					hijack_netrw_behavior = "open_current",
-
-					filtered_items = {
-						visible = false,
-						hide_dotfiles = false, -- Show hidden files (e.g. .gitignore, dotfiles) by default
-						hide_gitignored = false, -- Show gitignored files by default
-					},
+			filesystem = {
+				-- Automatically highlight and expand to active buffer when switching files
+				follow_current_file = {
+					enabled = true,
 				},
+				-- Replace Vim's built-in netrw when opening directories (e.g. nvim .)
+				hijack_netrw_behavior = "open_current",
 
-				window = {
-					position = "left",
-					width = 32,
-
-					mappings = {
-						["<space>"] = "none", -- Disable leader key forwarding inside tree
-						["s"] = "open_split", -- Open file in horizontal split
-						["v"] = "open_vsplit", -- Open file in vertical split
-						["R"] = "refresh", -- Refresh file tree
-					},
+				filtered_items = {
+					visible = false,
+					hide_dotfiles = false, -- Show hidden files (e.g. .gitignore, dotfiles) by default
+					hide_gitignored = false, -- Show gitignored files by default
 				},
-			})
-		end,
+			},
+
+			window = {
+				position = "left",
+				width = 32,
+
+				mappings = {
+					["<space>"] = "none", -- Disable leader key forwarding inside tree
+					["s"] = "open_split", -- Open file in horizontal split
+					["v"] = "open_vsplit", -- Open file in vertical split
+					["R"] = "refresh", -- Refresh file tree
+				},
+			},
+		},
 	},
 }

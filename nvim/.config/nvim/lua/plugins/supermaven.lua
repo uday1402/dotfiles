@@ -24,7 +24,7 @@ return {
 	{
 		"supermaven-inc/supermaven-nvim",
 
-		event = "InsertEnter",
+		-- Load strictly on demand since suggestions default to OFF on startup
 		cmd = {
 			"SupermavenToggle",
 			"SupermavenStart",

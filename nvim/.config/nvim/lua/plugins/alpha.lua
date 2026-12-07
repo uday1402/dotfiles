@@ -83,11 +83,6 @@ return {
 				dashboard.section.footer,
 			}
 
-			-- Keymap: Open dashboard at any time
-			vim.keymap.set("n", "<leader>a", function()
-				vim.cmd("Alpha")
-			end, { desc = "Dashboard", silent = true })
-
 			alpha.setup(dashboard.config)
 		end,
 	},

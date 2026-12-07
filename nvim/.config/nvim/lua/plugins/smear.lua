@@ -79,9 +79,5 @@ return {
 			-- Timer interval between animation frames in milliseconds (17 ms ≈ 60 FPS).
 			time_interval = 17,
 		},
-
-		config = function(_, opts)
-			require("smear_cursor").setup(opts)
-		end,
 	},
 }

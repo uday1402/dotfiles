@@ -44,75 +44,43 @@ local saved_scheme = (ok and saved[1] and saved[1] ~= "") and saved[1] or "kanag
 
 -- Maps a colorscheme string (or variant name like 'kanagawa-wave', 'catppuccin-macchiato',
 -- or 'rose-pine-moon') to its owning Lazy.nvim plugin repository key.
+local scheme_patterns = {
+	{ "^kanagawa%-paper", "kanagawa-paper.nvim" },
+	{ "^kanagawa", "kanagawa.nvim" },
+	{ "^tokyonight", "tokyonight.nvim" },
+	{ "^catppuccin", "catppuccin" },
+	{ "^rose%-pine", "rose-pine" },
+	{ "^zen", "zenbones.nvim" },
+	{ "bones$", "zenbones.nvim" },
+	{ "^oxocarbon", "oxocarbon.nvim" },
+	{ "^flexoki", "flexoki.nvim" },
+	{ "^oasis", "oasis.nvim" },
+	{ "^darkrose", "darkrose.nvim" },
+	{ "^meowsoot", "meowsoot.nvim" },
+	{ "^noctis", "noctis-high-contrast.nvim" },
+	{ "^moonfly", "vim-moonfly-colors" },
+	{ "^vague", "vague.nvim" },
+	{ "^tender", "tender.vim" },
+	{ "^vesper", "vesper.nvim" },
+	{ "^lemon", "Lemons.nvim" },
+	{ "^everblush", "everblush.vim" },
+}
+
 local function find_plugin_for_scheme(scheme)
 	if not scheme or scheme == "" then
 		return "kanagawa-paper.nvim"
 	end
 	scheme = scheme:lower()
-	if scheme:find("^kanagawa%-paper") then
-		return "kanagawa-paper.nvim"
-	end
-	if scheme:find("^kanagawa") then
-		return "kanagawa.nvim"
-	end
-	if scheme:find("^tokyonight") then
-		return "tokyonight.nvim"
-	end
-	if scheme:find("^catppuccin") then
-		return "catppuccin"
-	end
-	if scheme:find("^rose%-pine") then
-		return "rose-pine"
-	end
-	if scheme:find("^zen") or scheme:find("bones$") then
-		return "zenbones.nvim"
-	end
-	if scheme:find("^oxocarbon") then
-		return "oxocarbon.nvim"
-	end
-	if scheme:find("^flexoki") then
-		return "flexoki.nvim"
-	end
-	if scheme:find("^oasis") then
-		return "oasis.nvim"
-	end
-	if scheme:find("^darkrose") then
-		return "darkrose.nvim"
-	end
-	if scheme:find("^meowsoot") then
-		return "meowsoot.nvim"
-	end
-	if scheme:find("^noctis") then
-		return "noctis-high-contrast.nvim"
-	end
-	if scheme:find("^moonfly") then
-		return "vim-moonfly-colors"
-	end
-	if scheme:find("^vague") then
-		return "vague.nvim"
-	end
-	if scheme:find("^tender") then
-		return "tender.vim"
-	end
-	if scheme:find("^vesper") then
-		return "vesper.nvim"
-	end
-	if scheme:find("^lemon") then
-		return "Lemons.nvim"
-	end
-	if scheme:find("^everblush") then
-		return "everblush.vim"
+	for _, entry in ipairs(scheme_patterns) do
+		if scheme:find(entry[1]) then
+			return entry[2]
+		end
 	end
 	return nil
 end
 
 -- Determine which plugin owns the saved theme so only that one is eagerly loaded
 local active_plugin = find_plugin_for_scheme(saved_scheme) or "kanagawa-paper.nvim"
-
--- Helper to check if a given plugin is currently active and should boot immediately
-local function is_active(name)
-	return name == active_plugin
-end
 
 -- ----------------------------------------------------------------------------
 -- Lazy Loading & On-Demand Theme Activation
@@ -140,6 +108,16 @@ local all_colorschemes = {
 	"everblush.vim",
 }
 
+-- Helper to build a Lazy.nvim theme spec that only boots eagerly when active
+local function theme_spec(repo, extra)
+	local spec = vim.tbl_extend("force", { repo }, extra or {})
+	local name = spec.name or repo:match("[^/]+$")
+	local active = name == active_plugin
+	spec.lazy = not active
+	spec.priority = active and 1000 or nil
+	return spec
+end
+
 -- Eagerly loads all theme plugins into Neovim's runtime.
 -- Called before launching Telescope's picker so that all installed themes
 -- appear in the selection menu and can be previewed live.
@@ -161,9 +139,9 @@ end
 -- Intercepts the theme switch before it executes, ensuring Lazy loads the
 -- plugin files first so Vim does not throw an 'E185: Cannot find color scheme' error.
 vim.api.nvim_create_autocmd("ColorSchemePre", {
+	group = vim.api.nvim_create_augroup("user-colorscheme-lazy", { clear = true }),
 	callback = function(ev)
-		local name = ev.match
-		local plugin_name = find_plugin_for_scheme(name)
+		local plugin_name = find_plugin_for_scheme(ev.match)
 		if plugin_name then
 			local plugin = require("lazy.core.config").plugins[plugin_name]
 			if plugin and not plugin._.loaded then
@@ -179,135 +157,58 @@ vim.api.nvim_create_autocmd("ColorSchemePre", {
 
 return {
 	-- Oxocarbon: Minimal IBM-inspired dark contrast palette
-	{
-		"nyoom-engineering/oxocarbon.nvim",
-		lazy = not is_active("oxocarbon.nvim"),
-		priority = is_active("oxocarbon.nvim") and 1000 or nil,
-	},
+	theme_spec("nyoom-engineering/oxocarbon.nvim"),
 
 	-- Flexoki: Inky, warm, paper-inspired reading colors
-	{
-		"cpplain/flexoki.nvim",
-		lazy = not is_active("flexoki.nvim"),
-		priority = is_active("flexoki.nvim") and 1000 or nil,
-	},
+	theme_spec("cpplain/flexoki.nvim"),
 
 	-- Oasis: Lush desert oasis hues with soft gradients
-	{
-		"uhs-robert/oasis.nvim",
-		lazy = not is_active("oasis.nvim"),
-		priority = is_active("oasis.nvim") and 1000 or nil,
-		opts = {},
-	},
+	theme_spec("uhs-robert/oasis.nvim", { opts = {} }),
 
 	-- Darkrose: Deep moody rose palette
-	{
-		"water-sucks/darkrose.nvim",
-		lazy = not is_active("darkrose.nvim"),
-		priority = is_active("darkrose.nvim") and 1000 or nil,
-	},
+	theme_spec("water-sucks/darkrose.nvim"),
 
 	-- Meowsoot: Soot-black background with pastel accents
-	{
-		"marekh19/meowsoot.nvim",
-		lazy = not is_active("meowsoot.nvim"),
-		priority = is_active("meowsoot.nvim") and 1000 or nil,
-		opts = {},
-	},
+	theme_spec("marekh19/meowsoot.nvim", { opts = {} }),
 
 	-- Noctis High Contrast: Deep dark theme with vivid syntax highlights
-	{
-		"iagorrr/noctis-high-contrast.nvim",
-		lazy = not is_active("noctis-high-contrast.nvim"),
-		priority = is_active("noctis-high-contrast.nvim") and 1000 or nil,
-	},
+	theme_spec("iagorrr/noctis-high-contrast.nvim"),
 
 	-- Kanagawa: Japanese woodblock print aesthetic (Wave, Dragon, Lotus)
-	{
-		"rebelot/kanagawa.nvim",
-		lazy = not is_active("kanagawa.nvim"),
-		priority = is_active("kanagawa.nvim") and 1000 or nil,
-	},
+	theme_spec("rebelot/kanagawa.nvim"),
 
 	-- Moonfly: Classic dark charcoal with vibrant syntax highlights
-	{
-		"bluz71/vim-moonfly-colors",
-		lazy = not is_active("vim-moonfly-colors"),
-		priority = is_active("vim-moonfly-colors") and 1000 or nil,
-	},
+	theme_spec("bluz71/vim-moonfly-colors"),
 
 	-- Vague: Subdued, low-contrast grayscale aesthetic
-	{
-		"vague2k/vague.nvim",
-		lazy = not is_active("vague.nvim"),
-		priority = is_active("vague.nvim") and 1000 or nil,
-	},
+	theme_spec("vague2k/vague.nvim"),
 
 	-- Tender: Clean 24-bit colorscheme with smooth greens and yellows
-	{
-		"jacoborus/tender.vim",
-		lazy = not is_active("tender.vim"),
-		priority = is_active("tender.vim") and 1000 or nil,
-	},
+	theme_spec("jacoborus/tender.vim"),
 
 	-- Zenbones: High-contrast monochrome theme family powered by Lush
-	{
-		"zenbones-theme/zenbones.nvim",
-		dependencies = "rktjmp/lush.nvim",
-		lazy = not is_active("zenbones.nvim"),
-		priority = is_active("zenbones.nvim") and 1000 or nil,
-	},
+	theme_spec("zenbones-theme/zenbones.nvim", { dependencies = "rktjmp/lush.nvim" }),
 
 	-- Kanagawa Paper: Enhanced warm paper variants of Kanagawa (Ink, Paper)
-	{
-		"thesimonho/kanagawa-paper.nvim",
-		lazy = not is_active("kanagawa-paper.nvim"),
-		priority = is_active("kanagawa-paper.nvim") and 1000 or nil,
-	},
+	theme_spec("thesimonho/kanagawa-paper.nvim"),
 
 	-- Vesper: Clean, high-contrast dark theme with golden accents
-	{
-		"datsfilipe/vesper.nvim",
-		lazy = not is_active("vesper.nvim"),
-		priority = is_active("vesper.nvim") and 1000 or nil,
-	},
+	theme_spec("datsfilipe/vesper.nvim"),
 
 	-- Tokyo Night: Clean dark theme inspired by the lights of Tokyo
-	{
-		"folke/tokyonight.nvim",
-		lazy = not is_active("tokyonight.nvim"),
-		priority = is_active("tokyonight.nvim") and 1000 or nil,
-	},
+	theme_spec("folke/tokyonight.nvim"),
 
 	-- Catppuccin: Soothing pastel theme family (Mocha, Macchiato, Frappe, Latte)
-	{
-		"catppuccin/nvim",
-		name = "catppuccin",
-		lazy = not is_active("catppuccin"),
-		priority = is_active("catppuccin") and 1000 or nil,
-	},
+	theme_spec("catppuccin/nvim", { name = "catppuccin" }),
 
 	-- Rosé Pine: Soho vibes with muted pastels (Main, Moon, Dawn)
-	{
-		"rose-pine/neovim",
-		name = "rose-pine",
-		lazy = not is_active("rose-pine"),
-		priority = is_active("rose-pine") and 1000 or nil,
-	},
+	theme_spec("rose-pine/neovim", { name = "rose-pine" }),
 
 	-- Lemons: High-contrast pitch-black theme with neon citrus accents
-	{
-		"Kaikacy/Lemons.nvim",
-		lazy = not is_active("Lemons.nvim"),
-		priority = is_active("Lemons.nvim") and 1000 or nil,
-	},
+	theme_spec("Kaikacy/Lemons.nvim"),
 
 	-- Everblush: Dark blue-green atmospheric theme with black/transparent tuning
-	{
-		"Everblush/everblush.vim",
-		lazy = not is_active("everblush.vim"),
-		priority = is_active("everblush.vim") and 1000 or nil,
-	},
+	theme_spec("Everblush/everblush.vim"),
 
 	-- ------------------------------------------------------------------------
 	-- Colorscheme Selector (Telescope Integration)

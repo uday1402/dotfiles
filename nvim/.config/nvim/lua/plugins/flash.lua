@@ -41,29 +41,15 @@ return {
 				},
 			},
 		},
-		config = function(_, opts)
-			local flash = require("flash")
-			flash.setup(opts)
-
+		keys = {
 			-- Jump anywhere across visible windows
-			vim.keymap.set("n", "<leader>jk", function()
-				flash.jump()
-			end, { desc = "Flash Jump" })
-
+			{ "<leader>jk", function() require("flash").jump() end, mode = "n", desc = "Flash Jump" },
 			-- Jump to or select syntax nodes via Treesitter
-			vim.keymap.set({ "n", "x", "o" }, "<leader>jt", function()
-				flash.treesitter()
-			end, { desc = "Flash Treesitter" })
-
+			{ "<leader>jt", function() require("flash").treesitter() end, mode = { "n", "x", "o" }, desc = "Flash Treesitter" },
 			-- Remote operator-pending action (e.g. `yr`, `dr`, `cr`)
-			vim.keymap.set("o", "r", function()
-				flash.remote()
-			end, { desc = "Remote Flash" })
-
+			{ "r", function() require("flash").remote() end, mode = "o", desc = "Remote Flash" },
 			-- Toggle Flash search labels during standard / or ? searching
-			vim.keymap.set("c", "<C-s>", function()
-				flash.toggle()
-			end, { desc = "Toggle Flash Search" })
-		end,
+			{ "<C-s>", function() require("flash").toggle() end, mode = "c", desc = "Toggle Flash Search" },
+		},
 	},
 }

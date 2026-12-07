@@ -35,6 +35,17 @@ return {
 		"nvim-treesitter/nvim-treesitter",
 	},
 
+	cmd = {
+		"DevdocsOpen",
+		"DevdocsOpenCurrent",
+		"DevdocsOpenFloat",
+		"DevdocsOpenCurrentFloat",
+		"DevdocsInstall",
+		"DevdocsUninstall",
+		"DevdocsUpdate",
+		"DevdocsFetch",
+	},
+
 	keys = {
 		-- Search docs matching the active filetype in a full split
 		{
@@ -119,7 +130,7 @@ return {
 		-- Callback triggered when a doc buffer is opened
 		after_open = function(bufnr)
 			-- Press 'q' to close the documentation buffer quickly
-			vim.api.nvim_buf_set_keymap(bufnr, "n", "q", ":close<cr>", { silent = true })
+			vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = bufnr, silent = true })
 		end,
 	},
 }

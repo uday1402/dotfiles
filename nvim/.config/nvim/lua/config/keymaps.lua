@@ -1,9 +1,6 @@
 local map = vim.keymap.set
 
-local opts = {
-	noremap = true,
-	silent = true,
-}
+local opts = { silent = true }
 
 local function motion_and_center(keys)
 	local count = vim.v.count > 0 and tostring(vim.v.count) or ""
@@ -41,22 +38,25 @@ map("n", "j", "gj", opts)
 map("n", "k", "gk", opts)
 
 -- Exit Insert Mode using "jk"
-vim.keymap.set("i", "jk", "<Esc>", { silent = true, desc = "Exit insert mode", nowait = true })
+map("i", "jk", "<Esc>", { silent = true, desc = "Exit insert mode", nowait = true })
 
 -- Exit Terminal mode with "jk"
-vim.keymap.set("t", "jk", [[<C-\><C-n>]], { silent = true, desc = "Exit terminal mode" })
+map("t", "jk", [[<C-\><C-n>]], { silent = true, desc = "Exit terminal mode" })
 
 -- the below config allows for the use of keymaps such as dL, yL, cL etc
-vim.keymap.set({ "n", "v", "o", "x" }, "L", "$")
-vim.keymap.set({ "n", "v", "o", "x" }, "H", "^")
+map({ "n", "v", "o", "x" }, "L", "$")
+map({ "n", "v", "o", "x" }, "H", "^")
 -- Use the "D" key to delete to the end of the current line
 
 -- commands for autocentering the cursor after jumps
+local ctrl_d = vim.keycode("<C-d>")
+local ctrl_u = vim.keycode("<C-u>")
+
 map("n", "<C-d>", function()
-	motion_and_center(vim.keycode("<C-d>"))
+	motion_and_center(ctrl_d)
 end)
 map("n", "<C-u>", function()
-	motion_and_center(vim.keycode("<C-u>"))
+	motion_and_center(ctrl_u)
 end)
 
 map("n", "G", function()
@@ -71,9 +71,9 @@ map("n", "<leader>w", vim.cmd.write, { desc = "Save file" })
 map("n", "<leader>wq", vim.cmd.wq, { desc = "Save and quit" })
 map("n", "<leader>q", vim.cmd.quit, { desc = "Quit" })
 
-map("n", "<leader>sh", ":split<CR>", { desc = "Split horizontally" })
-map("n", "<leader>sv", ":vsplit<CR>", { desc = "Split vertically" })
-map("n", "<leader>sx", ":wq<CR>", { desc = "Close Pane" })
+map("n", "<leader>sh", "<cmd>split<CR>", { desc = "Split horizontally" })
+map("n", "<leader>sv", "<cmd>vsplit<CR>", { desc = "Split vertically" })
+map("n", "<leader>sx", "<cmd>wq<CR>", { desc = "Close Pane" })
 
 local zoom_restore_by_tab = {}
 
@@ -93,7 +93,9 @@ map("n", "<leader>sz", function()
 end, { desc = "Toggle split zoom" })
 
 -- LSP Actions keymap
-map("n", "<leader>xrn", vim.lsp.buf.rename, { desc = "Rename symbol" })
+map("n", "<leader>xrn", function()
+	vim.lsp.buf.rename()
+end, { desc = "Rename symbol" })
 
 -- Match the diagnostics workflow from the previous Kickstart configuration:
 -- keep the buffer quiet while typing, show signs and warning/error underlines,
@@ -133,17 +135,23 @@ map("n", "<leader>dq", vim.diagnostic.setloclist, { desc = "Open diagnostic loca
 -- Linters & Syntax Checkers Toggles & Commands (Diagnostics)
 -- ============================================================================
 local function toggle_diagnostics(bufnr)
-	if bufnr then
-		local enabled = vim.diagnostic.is_enabled({ bufnr = bufnr })
-		vim.diagnostic.enable(not enabled, { bufnr = bufnr })
-		local state = not enabled and "enabled" or "disabled"
-		vim.notify("Buffer linters & diagnostics " .. state, vim.log.levels.INFO, { title = "Diagnostics" })
-	else
-		local enabled = vim.diagnostic.is_enabled()
-		vim.diagnostic.enable(not enabled)
-		local state = not enabled and "enabled" or "disabled"
-		vim.notify("Global linters & diagnostics " .. state, vim.log.levels.INFO, { title = "Diagnostics" })
-	end
+	local filter = bufnr and { bufnr = bufnr } or nil
+	local next_state = not vim.diagnostic.is_enabled(filter)
+	vim.diagnostic.enable(next_state, filter)
+	local scope = bufnr and "Buffer" or "Global"
+	local state = next_state and "enabled" or "disabled"
+	vim.notify(scope .. " linters & diagnostics " .. state, vim.log.levels.INFO, { title = "Diagnostics" })
+end
+
+local function set_diagnostics(enabled, is_buf)
+	vim.diagnostic.enable(enabled, is_buf and { bufnr = 0 } or nil)
+	local state = enabled and "on" or "off"
+	local level = enabled and vim.log.levels.INFO or vim.log.levels.WARN
+	vim.notify(
+		"Linters & diagnostics turned " .. state .. (is_buf and " (buffer)" or " (global)"),
+		level,
+		{ title = "Diagnostics" }
+	)
 end
 
 vim.api.nvim_create_user_command("DiagnosticToggle", function(args)
@@ -154,24 +162,14 @@ end, {
 })
 
 vim.api.nvim_create_user_command("DiagnosticDisable", function(args)
-	if args.bang then
-		vim.diagnostic.enable(false, { bufnr = 0 })
-	else
-		vim.diagnostic.enable(false)
-	end
-	vim.notify("Linters & diagnostics turned off" .. (args.bang and " (buffer)" or " (global)"), vim.log.levels.WARN, { title = "Diagnostics" })
+	set_diagnostics(false, args.bang)
 end, {
 	desc = "Turn off linters and syntax checkers",
 	bang = true,
 })
 
 vim.api.nvim_create_user_command("DiagnosticEnable", function(args)
-	if args.bang then
-		vim.diagnostic.enable(true, { bufnr = 0 })
-	else
-		vim.diagnostic.enable(true)
-	end
-	vim.notify("Linters & diagnostics turned on" .. (args.bang and " (buffer)" or " (global)"), vim.log.levels.INFO, { title = "Diagnostics" })
+	set_diagnostics(true, args.bang)
 end, {
 	desc = "Turn on linters and syntax checkers",
 	bang = true,
