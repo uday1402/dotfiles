@@ -74,6 +74,8 @@ return {
 					"python",
 					"c",
 					"cpp",
+					"asm",
+					"nasm",
 
 					-- Shell, Regex & Query languages
 					"bash",

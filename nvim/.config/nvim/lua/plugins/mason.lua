@@ -87,6 +87,7 @@ local ensured_tools = {
 	"black",
 	"isort",
 	"clang-format",
+	"asmfmt",
 	"prettierd",
 	"prettier",
 	"shfmt",
@@ -157,6 +158,16 @@ return {
 			end
 
 			require("mason-lspconfig").setup(opts)
+
+			-- Enable non-Mason LSP servers installed on PATH (e.g. prebuilt asm-lsp)
+			if vim.fn.executable("asm-lsp") == 1 then
+				local ok, asm_config = pcall(require, "config.lsp.asm_lsp")
+				asm_config = ok and vim.deepcopy(asm_config) or {}
+				asm_config.capabilities =
+					vim.tbl_deep_extend("force", capabilities, asm_config.capabilities or {})
+				vim.lsp.config("asm_lsp", asm_config)
+				vim.lsp.enable("asm_lsp")
+			end
 
 			-- Nvim 0.12 ships :lsp, so nvim-lspconfig no longer defines :LspInfo.
 			-- Keep the familiar command as an alias to the built-in health check.

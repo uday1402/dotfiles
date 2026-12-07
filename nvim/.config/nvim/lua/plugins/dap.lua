@@ -6,7 +6,7 @@
 --
 -- Supported Languages:
 --   • Python: via debugpy / nvim-dap-python (uv tool or mason)
---   • C / C++: via CodeLLDB (launch binary, launch with args, attach to pid)
+--   • C / C++ / Assembly: via CodeLLDB (launch binary, launch with args, attach to pid)
 --   • JS / TS: via js-debug-adapter (Node launch/attach, Chrome browser debug)
 --
 -- Keymaps (<leader>d):
@@ -111,6 +111,8 @@ return {
 
 			dap.configurations.c = native_configurations
 			dap.configurations.cpp = native_configurations
+			dap.configurations.asm = native_configurations
+			dap.configurations.nasm = native_configurations
 
 			require("config.dap.javascript").setup()
 		end,

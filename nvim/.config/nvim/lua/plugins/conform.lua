@@ -18,6 +18,7 @@
 --   • Lua: stylua
 --   • Python: isort, black
 --   • C / C++: clang-format (4-space indentation)
+--   • Assembly (asm/nasm): asmfmt
 --   • Web (HTML/CSS/JS/TS/JSON/YAML/Markdown): prettierd / prettier
 --   • Shell (sh/bash/zsh): shfmt
 --   • SQL: sql_formatter
@@ -35,6 +36,8 @@ local format_on_save_filetypes = {
 	json5 = true,
 	c = true,
 	cpp = true,
+	asm = true,
+	nasm = true,
 	toml = true,
 	html = true,
 	css = true,
@@ -166,6 +169,8 @@ return {
 			python = { "isort", "black" },
 			c = { "clang_format" },
 			cpp = { "clang_format" },
+			asm = { "asmfmt" },
+			nasm = { "asmfmt" },
 			toml = { "taplo" },
 
 			html = prettier,
